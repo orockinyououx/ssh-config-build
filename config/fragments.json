@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "include_order": [
+    "fragments/00-base.conf",
+    "fragments/10-work.conf"
+  ]
+}
