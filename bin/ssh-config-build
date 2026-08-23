@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd -- "$script_dir/.." && pwd)"
+# shellcheck source=../lib/merge.sh
+. "$repo_root/lib/merge.sh"
+
+usage() {
+  cat <<'USAGE'
+usage: ssh-config-build [options]
+
+Compose an ssh config from ordered host fragments.
+
+  --config PATH   JSON manifest holding the include order
+                  (default: config/fragments.json)
+  --root PATH     directory the fragment paths are relative to
+                  (default: config)
+  --out PATH      write the result to PATH, or "-" for stdout (default: -)
+  --list          show the include order and exit
+  --strict        exit 3 when two fragments share a Host pattern
+  -h, --help      show this message
+
+exit codes
+  0  composed successfully
+  2  bad arguments or unreadable fragments
+  3  duplicate host pattern in strict mode
+USAGE
+}
+
+config="$repo_root/config/fragments.json"
+root="$repo_root/config"
+out="-"
+strict=0
+list_only=0
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --config) config="${2:?--config needs a path}"; shift 2 ;;
+    --root) root="${2:?--root needs a path}"; shift 2 ;;
+    --out) out="${2:?--out needs a path}"; shift 2 ;;
+    --strict) strict=1; shift ;;
+    --list) list_only=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) printf 'ssh-config-build: unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+if [ "$list_only" -eq 1 ]; then
+  list_fragments "$root" "$config"
+  exit 0
+fi
+
+render_config "$root" "$config" "$out" "$strict"
