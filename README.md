@@ -63,6 +63,9 @@ Exit codes: `0` composed, `2` bad arguments or unreadable fragment, `3` strict
 conflict. With `--strict` the run stops before the output file is replaced, so
 the previous config stays in place.
 
+Both `--config` and `--root` also work against a checkout of another project,
+which is exactly what the test suite does with its temp fixtures.
+
 ## Adding a host
 
 Drop a file under `config/fragments/` and place it in `include_order` where it
